@@ -696,6 +696,10 @@ function renderVocabHome(){
         <div class="ic">🃏</div><h4>随机翻卡</h4>
         <p>当前范围内随机翻卡自由练习，不改变复习排期</p>
       </div>
+      <div class="vmode" onclick="startChallenge()">
+        <div class="ic">⚡</div><h4>挑战测验</h4>
+        <p>30 题一组随机出：10 题看缩写写全拼 + 20 题看英文写中文</p>
+      </div>
       <div class="vmode" onclick="startType()">
         <div class="ic">✍️</div><h4>默写测验</h4>
         <p>看英文打中文意思；缩写题看缩写打英文全拼（如 IPO → Initial Public Offering）</p>
@@ -802,6 +806,16 @@ function vGrade(v){
   window.scrollTo({top:0});
 }
 
+/* ---- 挑战测验：30题一组 = 10缩写全拼 + 20英译汉 ---- */
+function startChallenge(){
+  const abbrQs = shuffle(W.filter(w=>w.abbr)).slice(0,10).map(w=>({w, kind:'abbr'}));
+  const e2cQs  = shuffle(W.filter(w=>!w.abbr)).slice(0,20).map(w=>({w, kind:'e2c'}));
+  const qs = shuffle([...abbrQs, ...e2cQs]);
+  if(!qs.length){ openVocab(); return; }
+  vcur = {...vcur, view:'type', mode:'challenge', qlist:qs, idx:0, answered:null,
+          correct:0, wrongWords:[]};
+  renderType();
+}
 /* ---- 默写模式 ---- */
 function startType(poolOverride){
   const pool = poolOverride || vPool(vcur.filter);
@@ -853,7 +867,7 @@ function renderType(){
   $('#app').innerHTML = `
     <div class="vbar">
       <button class="btn" onclick="openVocab()">← 退出</button>
-      <span class="qid"><b>${done+1}</b> / ${tot} · 正确率 ${acc}% · ${vFilterName(vcur.filter)}</span>
+      <span class="qid"><b>${done+1}</b> / ${tot} · 正确率 ${acc}% · ${vcur.mode==='challenge'?'挑战 30 题':vFilterName(vcur.filter)}</span>
     </div>
     <div class="qcard">
       <div class="qhead">
@@ -942,7 +956,7 @@ function renderTypeSummary(){
       </div>`:''}
       <br>
       ${wrongs.length?`<button class="btn primary" onclick="startType(vcur.wrongWords)">只练本轮错词</button>`:''}
-      <button class="btn" onclick="startType()">再来一轮</button>
+      <button class="btn" onclick="${vcur.mode==='challenge'?'startChallenge()':'startType()'}">${vcur.mode==='challenge'?'再来一组 30 题':'再来一轮'}</button>
       <button class="btn" onclick="openVocab()">返回单词本</button>
     </div>`;
 }
