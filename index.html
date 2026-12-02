@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="刷题助手">
+<meta name="theme-color" content="#3b6ef6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>FRM / CFA 刷题助手</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#1f2733; --sub:#6b7686;
+    --brand:#3b6ef6; --brand-soft:#e8effe; --ok:#16a34a; --ok-soft:#e6f7ec;
+    --bad:#dc2626; --bad-soft:#fdeaea; --line:#e5e9f2; --amber:#d97706;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+  header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .hwrap{max-width:980px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:18px;color:var(--brand);cursor:pointer;white-space:nowrap}
+  .crumb{color:var(--sub);font-size:14px}
+  main{max-width:980px;margin:0 auto;padding:24px 20px 80px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:18px}
+  .exam-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;cursor:pointer;transition:.18s;box-shadow:0 1px 3px rgba(20,40,80,.05)}
+  .exam-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(30,60,140,.12);border-color:var(--brand)}
+  .exam-card h3{font-size:17px;margin-bottom:8px}
+  .exam-card .meta{font-size:13px;color:var(--sub)}
+  .pbar{height:8px;background:var(--line);border-radius:99px;margin:12px 0 6px;overflow:hidden}
+  .pbar>i{display:block;height:100%;background:linear-gradient(90deg,#3b6ef6,#7aa5ff);border-radius:99px;transition:.3s}
+  .stat-line{font-size:13px;color:var(--sub);display:flex;justify-content:space-between}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+       padding:8px 16px;border-radius:10px;font-size:14px;cursor:pointer;transition:.15s;user-select:none}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:#2f5de0}
+  .btn.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 28px;box-shadow:0 1px 3px rgba(20,40,80,.05)}
+  .qhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .qid{font-size:13px;color:var(--sub)}
+  .qid b{color:var(--brand);font-size:15px}
+  .stem{font-size:15.5px;white-space:pre-wrap;word-break:break-word}
+  .stem-zh{margin-top:10px;padding:10px 14px;background:#f7f9ff;border-left:3px solid var(--brand);border-radius:0 8px 8px 0;
+           font-size:14.5px;color:#33415c;white-space:pre-wrap;word-break:break-word}
+  table.md{border-collapse:collapse;margin:10px 0;font-size:14px}
+  table.md th,table.md td{border:1px solid var(--line);padding:5px 12px;text-align:left}
+  table.md th{background:#f2f5fc}
+  .opts{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;gap:12px;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;transition:.15s;font-size:14.5px}
+  .opt:hover{border-color:var(--brand);background:var(--brand-soft)}
+  .opt .k{font-weight:700;color:var(--sub);min-width:20px}
+  .opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+  .opt.right{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.right .k{color:var(--ok)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .opt.wrong .k{color:var(--bad)}
+  .opt .zh{display:block;color:#55617a;font-size:13.5px;margin-top:2px}
+  .expl{margin-top:20px;border-radius:12px;padding:16px 18px;font-size:14.5px;display:none}
+  .expl.show{display:block}
+  .expl.ok{background:var(--ok-soft);border:1px solid #bbe5c8}
+  .expl.no{background:var(--bad-soft);border:1px solid #f3c5c5}
+  .expl .tag{display:inline-block;font-weight:700;font-size:13px;padding:2px 10px;border-radius:99px;margin-bottom:8px}
+  .expl.ok .tag{background:var(--ok);color:#fff}
+  .expl.no .tag{background:var(--bad);color:#fff}
+  .expl .ans-line{font-weight:600;margin-bottom:8px}
+  .expl .zh-block{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(0,0,0,.12);color:#33415c;white-space:pre-wrap}
+  .expl .en-block{white-space:pre-wrap;word-break:break-word}
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px;flex-wrap:wrap}
+  .grid-btn{font-size:13px}
+  .qgrid{display:none;position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.45);justify-content:center;align-items:flex-start;padding:60px 16px}
+  .qgrid.show{display:flex}
+  .qgrid .panel{background:#fff;border-radius:16px;max-width:720px;width:100%;max-height:75vh;overflow:auto;padding:22px}
+  .qgrid .cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin-top:14px}
+  .cell{height:40px;border-radius:8px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;background:#fff}
+  .cell:hover{border-color:var(--brand);color:var(--brand)}
+  .cell.done{background:var(--brand-soft);border-color:#bcd0fb;color:var(--brand)}
+  .cell.wrong{background:var(--bad-soft);border-color:#f0b4b4;color:var(--bad)}
+  .cell.cur{outline:2px solid var(--brand);font-weight:700}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--sub);margin-top:12px;flex-wrap:wrap}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+  .empty{text-align:center;color:var(--sub);padding:60px 0}
+  .home-hero{margin-top:10px}
+  .home-hero h1{font-size:26px}
+  .home-hero p{color:var(--sub);margin-top:6px;font-size:14px}
+  .overall{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;display:flex;gap:30px;flex-wrap:wrap;font-size:14px}
+  .overall b{color:var(--brand);font-size:20px;display:block}
+  @media(max-width:600px){.qcard{padding:18px}}
+  /* ---- 背单词模块 ---- */
+  .vocab-hero{margin-top:18px;background:linear-gradient(135deg,#3b6ef6,#7c4ff3);border-radius:16px;padding:22px 24px;color:#fff;cursor:pointer;transition:.18s;box-shadow:0 6px 20px rgba(50,70,200,.25)}
+  .vocab-hero:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(50,70,200,.35)}
+  .vocab-hero h3{font-size:18px}
+  .vocab-hero .meta{font-size:13px;opacity:.85}
+  .vocab-hero .pbar{background:rgba(255,255,255,.25)}
+  .vocab-hero .pbar>i{background:#fff}
+  .vocab-hero .stat-line{color:rgba(255,255,255,.85)}
+  .vstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:16px}
+  .vstat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+  .vstat b{display:block;font-size:22px;color:var(--brand)}
+  .vstat span{font-size:12.5px;color:var(--sub)}
+  .vfilters{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+  .vf{padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;cursor:pointer;user-select:none}
+  .vf:hover{border-color:var(--brand);color:var(--brand)}
+  .vf.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
+  .vmodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:16px}
+  .vmode{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;cursor:pointer;transition:.16s}
+  .vmode:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:0 6px 18px rgba(30,60,140,.12)}
+  .vmode .ic{font-size:26px}
+  .vmode h4{margin:6px 0 4px;font-size:15.5px}
+  .vmode p{font-size:13px;color:var(--sub)}
+  .vcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:34px 24px;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;box-shadow:0 1px 3px rgba(20,40,80,.05);transition:.15s}
+  .vcard:hover{border-color:var(--brand)}
+  .vcard .vlabel{font-size:12px;color:var(--sub);letter-spacing:2px;margin-bottom:10px}
+  .vword{font-size:27px;font-weight:800;word-break:break-word;line-height:1.4}
+  .vword-zh{font-size:24px;font-weight:700;color:var(--brand);margin-top:14px}
+  .vfull{margin-top:10px;font-size:14px;color:var(--sub)}
+  .vgrade{display:flex;gap:10px;margin-top:16px}
+  .vgrade .btn{flex:1;justify-content:center;padding:12px 8px;font-size:14.5px}
+  .g-ok{background:var(--ok-soft);border-color:#bbe5c8;color:var(--ok)!important;font-weight:700}
+  .g-mid{background:#fef3e2;border-color:#f5d9ae;color:var(--amber)!important;font-weight:700}
+  .g-no{background:var(--bad-soft);border-color:#f3c5c5;color:var(--bad)!important;font-weight:700}
+  .vinput{width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit;margin-top:16px;background:#fff}
+  .vinput:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px rgba(59,110,246,.12)}
+  .vres{margin-top:16px;border-radius:12px;padding:14px 16px;font-size:14.5px;display:none}
+  .vres.show{display:block}
+  .vres.ok{background:var(--ok-soft);border:1px solid #bbe5c8}
+  .vres.no{background:var(--bad-soft);border:1px solid #f3c5c5}
+  .abbr-chip{display:inline-block;background:#fff3e8;color:#c2410c;border:1px solid #ffd9b8;font-size:12px;padding:1px 9px;border-radius:99px;font-weight:700;margin-left:8px;vertical-align:middle}
+  .vlist-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14.5px}
+  .vlist-row .e{font-weight:600;word-break:break-word}
+  .vlist-row .z{color:#55617a;text-align:right;flex-shrink:0;max-width:45%}
+  .sdot{display:inline-block;width:8px;height:8px;border-radius:99px;margin-right:7px;vertical-align:middle}
+  .vsearch{width:100%;padding:10px 16px;border:1px solid var(--line);border-radius:10px;font-size:14.5px;font-family:inherit;margin-bottom:12px;background:#fff}
+  .vsearch:focus{border-color:var(--brand);outline:none}
+  .vbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  /* ---- 仿真考试 ---- */
+  .mock-hero{margin-top:18px;background:linear-gradient(135deg,#f97316,#ef4444);border-radius:16px;padding:22px 24px;color:#fff;cursor:pointer;transition:.18s;box-shadow:0 6px 20px rgba(240,90,40,.25)}
+  .mock-hero:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(240,90,40,.35)}
+  .mock-hero h3{font-size:18px}
+  .mock-hero .meta{font-size:13px;opacity:.9}
+  .mtimer{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;min-width:64px;text-align:center}
+  /* iOS / PWA 适配 */
+  html{-webkit-text-size-adjust:100%}
+  body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+  header{padding-top:env(safe-area-inset-top)}
+  .hwrap{padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right))}
+  main{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  .opt,.btn,.cell,.exam-card{touch-action:manipulation}
+  .qgrid{padding:60px 16px calc(60px + env(safe-area-inset-bottom))}
+  .qgrid .panel{-webkit-overflow-scrolling:touch}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <span class="logo" onclick="goHome()">📚 刷题助手</span>
+    <span class="crumb" id="crumb"></span>
+    <span style="flex:1"></span>
+    <button class="btn" id="zhToggle" onclick="toggleZh()">中文学员模式：开</button>
+  </div>
+</header>
+<main id="app"></main>
+
+<div class="qgrid" id="qgrid" onclick="if(event.target===this)closeGrid()">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b>题目导航</b>
+      <button class="btn" onclick="closeGrid()">关闭</button>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:#e8effe;border:1px solid #bcd0fb"></i>已做</span>
+      <span><i class="dot" style="background:#fdeaea;border:1px solid #f0b4b4"></i>错题</span>
+      <span><i class="dot" style="background:#fff;border:1px solid #e5e9f2"></i>未做</span>
+    </div>
+    <div class="cells" id="cells"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="vocab.js"></script>
+<script>
+/* ---------------- state ---------------- */
+const LS = 'quiz_progress_v1';
+let store = JSON.parse(localStorage.getItem(LS) || '{}');   // {examKey:{ans:{id:letter}}}
+let showZh = localStorage.getItem('quiz_zh') !== '0';
+let cur = { exam:null, list:[], idx:0, mode:'all' };        // mode: all|random|wrong|undone
+
+const save = () => localStorage.setItem(LS, JSON.stringify(store));
+const $ = s => document.querySelector(s);
+
+function examStore(key){
+  if(!store[key]) store[key] = {ans:{}};
+  return store[key];
+}
+
+/* ---------------- helpers ---------------- */
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+/* render text that may contain a markdown table */
+function renderMd(src){
+  if(!src) return '';
+  const lines = esc(src).split('\n');
+  let html = '', inTable = false, rows = [];
+  const flush = () => {
+    if(!rows.length) return;
+    html += '<table class="md">';
+    rows.forEach((r,i)=>{
+      const cells = r.split('|').map(c=>c.trim()).filter((c,ci,arr)=>!(ci===0&&c==='')&&!(ci===arr.length-1&&c===''));
+      if(/^[:\-|\s]+$/.test(r)) return; // separator
+      const tag = i===0 ? 'th':'td';
+      html += '<tr>'+cells.map(c=>`<${tag}>${c}</${tag}>`).join('')+'</tr>';
+    });
+    html += '</table>'; rows = [];
+  };
+  for(const ln of lines){
+    if(ln.trim().startsWith('|')){ rows.push(ln.trim()); inTable = true; }
+    else { if(inTable){ flush(); inTable=false; } html += ln + '\n'; }
+  }
+  flush();
+  return html.replace(/\n/g,'<br>');
+}
+
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+
+/* ---------------- views ---------------- */
+function goHome(){
+  if(typeof vClearKey==='function') vClearKey();
+  mockView = false; if(typeof mockTimer!== 'undefined') clearInterval(mockTimer);
+  cur = {exam:null,list:[],idx:0,mode:'all'};
+  $('#crumb').textContent = '';
+  const keys = Object.keys(EXAMS);
+  let totQ=0, totDone=0, totWrong=0;
+  const cards = keys.map(k=>{
+    const ex = EXAMS[k], st = examStore(k);
+    const n = ex.questions.length;
+    const ids = new Set(ex.questions.map(q=>q.id));
+    const doneIds = Object.keys(st.ans).filter(id=>ids.has(+id));
+    const wrong = doneIds.filter(id=>{
+      const q = ex.questions.find(x=>x.id===+id);
+      return q && st.ans[id] !== q.answer;
+    });
+    totQ+=n; totDone+=doneIds.length; totWrong+=wrong.length;
+    const pct = n? Math.round(doneIds.length/n*100):0;
+    return `<div class="exam-card" onclick="openExam('${k}')">
+      <h3>${ex.title}</h3>
+      <div class="meta">${n} 题 · 顺序 / 随机 / 背题 / 错题本</div>
+      <div class="pbar"><i style="width:${pct}%"></i></div>
+      <div class="stat-line"><span>已完成 ${doneIds.length}/${n}</span><span>错题 ${wrong.length}</span></div>
+    </div>`;
+  }).join('');
+  const acc = totDone? Math.round((totDone-totWrong)/totDone*100):0;
+  const vs = vStats();
+  const vpct = Math.round(vs.known/vs.total*100);
+  const mockActive = mock && !mock.submitted;
+  const mockAns = mockActive ? Object.keys(mock.ans).length : 0;
+  $('#app').innerHTML = `
+    <div class="home-hero">
+      <h1>选择一套题开始刷题</h1>
+      <p>做题记录自动保存在本地浏览器，随时回来接着刷。点卡片进入后可切换顺序 / 随机 / 背题 / 错题模式。</p>
+    </div>
+    <div class="mock-hero" onclick="${mockActive?'mockEnter()':'mockStart()'}">
+      <h3>🎯 仿真考试（驾考宝典式）</h3>
+      <div class="meta">${mockActive
+        ? `考试进行中 · 已答 ${mockAns}/${mock.qs.length} · 计时不停，点击继续`
+        : '300 道真题随机抽 100 题 · 限时 120 分钟 · 及格线 60% · 只看题和答案'}</div>
+      ${mockActive?`<button class="btn" style="margin-top:10px;background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.5);color:#fff" onclick="event.stopPropagation();mockGiveUp()">放弃本场考试</button>`:''}
+    </div>
+    <div class="vocab-hero" onclick="openVocab()">
+      <h3>📖 金融词汇 · 背单词</h3>
+      <div class="meta">${vs.total} 词 · 翻卡背词 / 默写测验 / 缩写全拼 · 英汉对照</div>
+      <div class="pbar"><i style="width:${vpct}%"></i></div>
+      <div class="stat-line"><span>已掌握 ${vs.known}/${vs.total}</span><span>${vs.unseen} 词待学</span></div>
+    </div>
+    <div class="overall">
+      <div><b>${totQ}</b>总题数</div>
+      <div><b>${totDone}</b>已做</div>
+      <div><b>${totWrong}</b>错题</div>
+      <div><b>${acc}%</b>正确率</div>
+      <div style="margin-left:auto"><button class="btn" onclick="resetAll()">清空全部记录</button></div>
+    </div>
+    <div class="cards">${cards}</div>`;
+}
+
+function resetAll(){
+  if(confirm('确定清空所有做题记录？此操作不可恢复。')){
+    store = {}; save(); goHome();
+  }
+}
+
+function openExam(key, mode){
+  const ex = EXAMS[key];
+  cur.exam = key;
+  cur.mode = mode || 'all';
+  buildList();
+  cur.idx = 0;
+  renderQ();
+}
+
+function buildList(){
+  const ex = EXAMS[cur.exam], st = examStore(cur.exam);
+  let list = [...ex.questions];
+  if(cur.mode==='wrong'){
+    list = list.filter(q=>st.ans[q.id] && st.ans[q.id]!==q.answer);
+  } else if(cur.mode==='undone'){
+    list = list.filter(q=>!st.ans[q.id]);
+  }
+  if(cur.mode==='random') list = shuffle(list);
+  cur.list = list;
+}
+
+function renderQ(){
+  const ex = EXAMS[cur.exam], st = examStore(cur.exam);
+  $('#crumb').textContent = ' / ' + ex.short;
+  if(!cur.list.length){
+    $('#app').innerHTML = `<div class="empty"><p style="font-size:40px">🎉</p><p>这个筛选条件下没有题目了</p>
+      <br><button class="btn primary" onclick="openExam('${cur.exam}','all')">返回全部题目</button>
+      <button class="btn" onclick="goHome()">回首页</button></div>`;
+    return;
+  }
+  const q = cur.list[cur.idx];
+  const chosen = st.ans[q.id];
+  const total = cur.list.length;
+  const beiti = cur.mode==='beiti';
+
+  const opts = q.options.map(o=>{
+    let cls = 'opt';
+    if(beiti){
+      if(o.key===q.answer) cls += ' right';
+    } else if(chosen){
+      if(o.key===q.answer) cls += ' right';
+      else if(o.key===chosen) cls += ' wrong';
+    }
+    return `<div class="${cls}" ${beiti?'':`onclick="pick('${o.key}')"`}>
+      <span class="k">${o.key}.</span>
+      <span><span class="en">${esc(o.en)}</span>
+      ${showZh&&!beiti?`<span class="zh">${esc(o.zh)}</span>`:''}</span>
+    </div>`;
+  }).join('');
+
+  let explHtml = '';
+  if(beiti){
+    explHtml = `<div style="margin-top:16px;font-size:13px;color:var(--sub)">背题模式：绿色为正确答案，看一眼记住就走，点「下一题」往下刷。</div>`;
+  } else if(chosen){
+    const good = chosen===q.answer;
+    explHtml = `<div class="expl show ${good?'ok':'no'}">
+      <span class="tag">${good?'✓ 回答正确':'✗ 回答错误'}</span>
+      <div class="ans-line">正确答案：${q.answer}</div>
+      ${q.expl_en?`<div class="en-block">${renderMd(q.expl_en)}</div>`:'<div class="en-block" style="color:#888">（本题暂无文字解析）</div>'}
+      ${showZh&&q.expl_zh?`<div class="zh-block">${renderMd(q.expl_zh)}</div>`:''}
+    </div>`;
+  }
+
+  $('#app').innerHTML = `
+    <div class="toolbar">
+      <button class="btn ${cur.mode==='all'?'on':''}" onclick="openExam('${cur.exam}','all')">顺序</button>
+      <button class="btn ${cur.mode==='random'?'on':''}" onclick="openExam('${cur.exam}','random')">随机</button>
+      <button class="btn ${cur.mode==='beiti'?'on':''}" onclick="openExam('${cur.exam}','beiti')">背题</button>
+      <button class="btn ${cur.mode==='undone'?'on':''}" onclick="openExam('${cur.exam}','undone')">未做</button>
+      <button class="btn ${cur.mode==='wrong'?'on':''}" onclick="openExam('${cur.exam}','wrong')">错题本</button>
+      <span style="flex:1"></span>
+      <button class="btn grid-btn" onclick="openGrid()">题目导航</button>
+      <button class="btn" onclick="goHome()">回首页</button>
+    </div>
+    <div class="qcard">
+      <div class="qhead">
+        <span class="qid"><b>第 ${q.id} 题</b> &nbsp;${cur.idx+1} / ${total}${cur.mode!=='all'?'（'+modeName(cur.mode)+'）':''}</span>
+        ${beiti?`<span class="qid" style="font-weight:800;color:var(--ok)">✓ 答案：${q.answer}</span>`
+          :(chosen?`<span class="qid">你的选择：${chosen}</span>`:'')}
+      </div>
+      <div class="stem">${renderMd(q.stem_en)}</div>
+      ${showZh&&!beiti?`<div class="stem-zh">${renderMd(q.stem_zh)}</div>`:''}
+      <div class="opts">${opts}</div>
+      ${explHtml}
+      <div class="nav">
+        <button class="btn" ${cur.idx===0?'disabled style="opacity:.4"':''} onclick="jump(${cur.idx-1})">← 上一题</button>
+        <span style="display:flex;gap:8px">
+          ${chosen&&chosen!==q.answer?'<button class="btn" onclick="markKnow()">这题我会了</button>':''}
+        </span>
+        <button class="btn primary" ${cur.idx>=total-1?'disabled style="opacity:.4"':''} onclick="jump(${cur.idx+1})">下一题 →</button>
+      </div>
+    </div>`;
+  window.scrollTo({top:0});
+}
+
+function modeName(m){return {all:'顺序',random:'随机',beiti:'背题',undone:'未做',wrong:'错题本'}[m]||m;}
+
+function pick(key){
+  if(cur.mode==='beiti') return;      // 背题模式不作答
+  const st = examStore(cur.exam);
+  const q = cur.list[cur.idx];
+  if(st.ans[q.id]) return;         // already answered
+  st.ans[q.id] = key; save();
+  renderQ();
+}
+
+function markKnow(){
+  // remove a wrong answer from record so it leaves the wrong-book
+  const st = examStore(cur.exam);
+  const q = cur.list[cur.idx];
+  delete st.ans[q.id]; save();
+  if(cur.mode==='wrong'){ buildList(); if(cur.idx>=cur.list.length) cur.idx=cur.list.length-1; }
+  renderQ();
+}
+
+function jump(i){ if(i<0||i>=cur.list.length) return; cur.idx=i; renderQ(); }
+
+function openGrid(){
+  const st = examStore(cur.exam);
+  $('#cells').innerHTML = cur.list.map((q,i)=>{
+    const a = st.ans[q.id];
+    let cls = 'cell';
+    if(a) cls += a===q.answer ? ' done' : ' wrong';
+    if(i===cur.idx) cls += ' cur';
+    return `<div class="${cls}" onclick="jump(${i});closeGrid()">${q.id}</div>`;
+  }).join('');
+  $('#qgrid').classList.add('show');
+}
+function closeGrid(){ $('#qgrid').classList.remove('show'); }
+
+function toggleZh(){
+  showZh = !showZh;
+  localStorage.setItem('quiz_zh', showZh?'1':'0');
+  $('#zhToggle').textContent = '中文学员模式：' + (showZh?'开':'关');
+  if(cur.exam) renderQ();
+}
+
+document.addEventListener('keydown', e=>{
+  if(!cur.exam) return;
+  const q = cur.list[cur.idx];
+  if(!q) return;
+  const map = {a:'A',b:'B',c:'C',d:'D','1':'A','2':'B','3':'C','4':'D'};
+  const k = e.key.toLowerCase();
+  if(map[k] && q.options.some(o=>o.key===map[k])) pick(map[k]);
+  else if(e.key==='ArrowRight') jump(cur.idx+1);
+  else if(e.key==='ArrowLeft') jump(cur.idx-1);
+});
+
+/* ================= 仿真考试（驾考宝典式） ================= */
+const MK = 'quiz_mock_v1';
+let mock = null, mockView = false, mockTimer = null, mockIdx = 0;
+
+function mockLoad(){
+  try{ mock = JSON.parse(localStorage.getItem(MK)||'null'); }catch(e){ mock = null; }
+  if(mock && !Array.isArray(mock.qs)) mock = null;
+}
+function mockSave(){ if(mock) localStorage.setItem(MK, JSON.stringify(mock)); }
+function mockQ(n){ return EXAMS[mock.qs[n].e].questions.find(q=>q.id===mock.qs[n].i); }
+
+function mockStart(){
+  const pool = [];
+  for(const k in EXAMS) for(const q of EXAMS[k].questions) pool.push({e:k, i:q.id});
+  mock = {qs: shuffle(pool).slice(0,100), ans:{},
+          deadline: Date.now()+120*60000, startedAt: Date.now(), submitted:false};
+  mockIdx = 0; mockSave(); mockEnter();
+}
+function mockEnter(){
+  mockView = true;
+  mockIdx = mock.qs.findIndex((x,i)=>!mock.ans[i]);   // 跳到第一道未答题
+  if(mockIdx<0) mockIdx = 0;
+  renderMock();
+  clearInterval(mockTimer);
+  mockTimer = setInterval(mockTick, 1000);
+  mockTick();
+}
+function mockGiveUp(){
+  if(confirm('放弃本场考试？当前作答将被清除。')){
+    localStorage.removeItem(MK); mock = null; goHome();
+  }
+}
+function mockExit(){
+  if(confirm('退出考试？答案已保存、计时不停，可随时从首页回来继续。')){
+    mockView = false; clearInterval(mockTimer); goHome();
+  }
+}
+function mockTick(){
+  if(!mock || mock.submitted || !mockView) return;
+  const left = mock.deadline - Date.now();
+  if(left<=0){ mockSubmit(true); return; }
+  const el = document.getElementById('mtimer');
+  if(el){
+    const m = Math.floor(left/60000), s = Math.floor(left/1000)%60;
+    el.textContent = (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+    el.style.color = left<600000 ? 'var(--bad)' : 'var(--ink)';
+  }
+}
+function renderMock(){
+  vClearKey();
+  const total = mock.qs.length, q = mockQ(mockIdx), chosen = mock.ans[mockIdx];
+  $('#crumb').textContent = ' / 仿真考试';
+  const opts = q.options.map(o=>`
+    <div class="opt ${chosen===o.key?'sel':''}" onclick="mockPick('${o.key}')">
+      <span class="k">${o.key}.</span>
+      <span><span class="en">${esc(o.en)}</span></span>
+    </div>`).join('');
+  $('#app').innerHTML = `
+    <div class="vbar">
+      <button class="btn" onclick="mockExit()">← 退出</button>
+      <span class="qid">已答 <b>${Object.keys(mock.ans).length}</b> / ${total}</span>
+      <span class="mtimer" id="mtimer">--:--</span>
+      <button class="btn grid-btn" onclick="mockGrid()">答题卡</button>
+      <button class="btn primary" onclick="mockSubmit(false)">交卷</button>
+    </div>
+    <div class="qcard">
+      <div class="qhead"><span class="qid"><b>第 ${mockIdx+1} 题</b> &nbsp;${mockIdx+1} / ${total}</span></div>
+      <div class="stem">${renderMd(q.stem_en)}</div>
+      <div class="opts">${opts}</div>
+      <div class="nav">
+        <button class="btn" ${mockIdx===0?'disabled style="opacity:.4"':''} onclick="mockJump(${mockIdx-1})">← 上一题</button>
+        <button class="btn primary" ${mockIdx>=total-1?'disabled style="opacity:.4"':''} onclick="mockJump(${mockIdx+1})">下一题 →</button>
+      </div>
+    </div>`;
+  window.scrollTo({top:0});
+}
+function mockPick(key){
+  mock.ans[mockIdx] = key;
+  mockSave(); renderMock();
+}
+function mockJump(i){ if(i<0||i>=mock.qs.length) return; mockIdx=i; renderMock(); }
+function mockGrid(){
+  $('#cells').innerHTML = mock.qs.map((x,i)=>
+    `<div class="cell ${mock.ans[i]?'done':''} ${i===mockIdx?'cur':''}" onclick="mockJump(${i});closeGrid()">${i+1}</div>`).join('');
+  $('#qgrid').classList.add('show');
+}
+function mockSubmit(auto){
+  if(!mock || mock.submitted) return;
+  const unanswered = mock.qs.length - Object.keys(mock.ans).length;
+  if(!auto && unanswered>0 && !confirm(`还有 ${unanswered} 题未答，确定交卷？`)) return;
+  mock.submitted = true;
+  let correct = 0; const wrongs = [];
+  mock.qs.forEach((x,i)=>{
+    const q = mockQ(i), a = mock.ans[i];
+    if(a===q.answer) correct++;
+    else{
+      wrongs.push({x, q, a, i});
+      if(a) examStore(x.e).ans[q.id] = a;      // 错题记入对应科目的错题本
+    }
+  });
+  save(); mockSave();
+  mockView = false; clearInterval(mockTimer);
+  renderMockResult(correct, wrongs, auto);
+}
+function renderMockResult(correct, wrongs, auto){
+  const total = mock.qs.length;
+  const pct = Math.round(correct/total*100), pass = pct>=60;
+  const mins = Math.max(1, Math.round((Date.now()-mock.startedAt)/60000));
+  $('#crumb').textContent = ' / 考试结果';
+  $('#app').innerHTML = `
+    <div class="empty">
+      <p style="font-size:40px">${pass?'🎉':'💪'}</p>
+      <p style="font-size:34px;font-weight:800;color:${pass?'var(--ok)':'var(--bad)'}">${correct} 分</p>
+      <p>满分 ${total} · 正确率 ${pct}% · ${pass?'通过 ✅（及格线 60%）':'未通过（及格线 60%），错题已入错题本，加油！'}${auto?' · 时间到自动交卷':''}</p>
+      <p style="color:var(--sub)">用时约 ${mins} 分钟${wrongs.length?` · 答错 ${wrongs.length} 题`:' · 全对，漂亮！'}</p>
+      ${wrongs.length?`<div style="margin:18px auto;max-width:640px;text-align:left">
+        <div style="font-weight:700;margin-bottom:8px">错题回顾（${wrongs.length}）：</div>
+        ${wrongs.map(w=>`<div class="vlist-row" style="align-items:flex-start;flex-direction:column;gap:4px">
+          <span class="e">第${w.i+1}题 · ${EXAMS[w.x.e].short} · 你选 ${w.a||'未答'} · 正确 <b style="color:var(--ok)">${w.q.answer}</b></span>
+          <span class="z" style="max-width:100%;text-align:left">${esc(w.q.stem_en.slice(0,110))}${w.q.stem_en.length>110?'…':''}</span>
+        </div>`).join('')}
+      </div>`:''}
+      <br>
+      <button class="btn primary" onclick="mockStart()">再来一套</button>
+      <button class="btn" onclick="goHome()">回首页</button>
+    </div>`;
+}
+
+document.addEventListener('keydown', e=>{
+  if(!mockView || !mock || mock.submitted) return;
+  const q = mockQ(mockIdx);
+  if(!q) return;
+  const map = {a:'A',b:'B',c:'C',d:'D','1':'A','2':'B','3':'C','4':'D'};
+  const k = e.key.toLowerCase();
+  if(map[k] && q.options.some(o=>o.key===map[k])) mockPick(map[k]);
+  else if(e.key==='ArrowRight') mockJump(mockIdx+1);
+  else if(e.key==='ArrowLeft') mockJump(mockIdx-1);
+});
+
+/* ================= 背单词模块 ================= */
+const VLS = 'vocab_progress_v1';
+let vstore = JSON.parse(localStorage.getItem(VLS) || '{"s":{},"wrong":{},"ab":{}}');
+if(!vstore.s) vstore.s = {};
+if(!vstore.wrong) vstore.wrong = {};
+if(!vstore.ab) vstore.ab = {};
+if(!vstore.due) vstore.due = {};
+if(!vstore.ivl) vstore.ivl = {};
+const vsave = () => localStorage.setItem(VLS, JSON.stringify(vstore));
+/* 旧版独立缩写词条 → 全称词条 的进度迁移映射 */
+const VDUP = {"ATP":"Arbitrage Trading Program","CD":"Certificate Of Deposit","CFA":"Chartered Financial Analyst","COGS":"Cost of Goods Sold","CPI":"Consumer Price Index","DJIA":"Dow Jones Industrial Average","DJTA":"Dow Jones Transportation Average","DJUA":"Dow Jones Utility Average","EPS":"Earnings Per Share","EVA":"Economic Value Added","FOMC":"Federal Open Market Committee","G-5":"Group of Five","G-7":"Group of Seven","GAAP":"Generally Accepted Accounting Principles","GDP":"Gross Domestic Product","GDR":"Global Depository Receipt","GNP":"Gross National Product","GPM":"Gross Processing Margin","HSI":"Hang Seng Index","IBES":"Institutional Brokers' Estimate System","IPO":"Initial Public Offering","IRR":"Internal Rate of Return","LBO":"Leveraged Buyout","LIBOR":"London Interbank Offer Rate","LIFO":"Last In First Out","LLC":"Limited Liability Company","MTN":"Medium Term Note","NAV":"Net Asset Value","NI":"Net Income","NOI":"Net Operating Income","NPV":"Net Present Value","OPEC":"Organization of Petroleum Exporting Countries","OTC":"Over-The-Counter","REIT":"Real Estate Investment Trust","ROA":"Return On Assets","ROC":"Rate of Change","ROCE":"Return On Capital Employed","ROE":"Return On Equity","ROI":"Return On Investment","ROIC":"Return On Investment Capital","S&P":"Standard And Poor's","SEC":"Securities & Exchange Commission","The Fed":"Federal Reserve System","WACC":"Weighted Average Cost of Capital","WTO":"World Trade Organization"};
+(function vMigrate(){
+  let ch = false;
+  for(const k in VDUP){
+    const t = VDUP[k];
+    if(vstore.s[k]!==undefined){
+      vstore.s[t] = (vstore.s[t]===undefined)? vstore.s[k] : Math.min(vstore.s[t], vstore.s[k]);
+      delete vstore.s[k]; ch = true;
+    }
+    if(vstore.wrong[k]){ vstore.wrong[t]=(vstore.wrong[t]||0)+vstore.wrong[k]; delete vstore.wrong[k]; ch=true; }
+    if(vstore.ab[k]!==undefined){ if(vstore.ab[t]===undefined) vstore.ab[t]=vstore.ab[k]; delete vstore.ab[k]; ch=true; }
+    if(vstore.due[k]!==undefined){ if(vstore.due[t]===undefined) vstore.due[t]=vstore.due[k]; delete vstore.due[k]; ch=true; }
+    if(vstore.ivl[k]!==undefined){ if(vstore.ivl[t]===undefined) vstore.ivl[t]=vstore.ivl[k]; delete vstore.ivl[k]; ch=true; }
+  }
+  if(ch) vsave();
+})();
+const W = (typeof WORDS!=='undefined') ? WORDS.map(a=>({en:a[0], zh:a[1], abbr:a[2]||''})) : [];
+let vcur = {view:'home', filter:'all', letter:'A', search:''};
+const VDAY = 86400000;
+
+function vStats(){
+  let known=0, fuzzy=0, unknown=0, dueN=0;
+  const now = Date.now();
+  for(const k in vstore.s){
+    const v = vstore.s[k];
+    if(v===2) known++; else if(v===1) fuzzy++; else unknown++;
+    if((vstore.due[k]||0) <= now) dueN++;
+  }
+  const total = W.length;
+  return {total, known, fuzzy, unknown, dueN, unseen: total-known-fuzzy-unknown,
+          wrongN: Object.keys(vstore.wrong).length,
+          abWeak: Object.values(vstore.ab).filter(v=>v===0).length};
+}
+/* 间隔重复调度：认识→间隔翻倍(1,2,4…30天)，模糊→明天，不认识→立刻 */
+function vSchedule(en, v){
+  const now = Date.now();
+  vstore.s[en] = v;
+  if(v===2){
+    const iv = vstore.ivl[en] ? Math.min(vstore.ivl[en]*2, 30) : 1;
+    vstore.ivl[en] = iv; vstore.due[en] = now + iv*VDAY;
+  } else if(v===1){
+    vstore.ivl[en] = 1; vstore.due[en] = now + VDAY;
+  } else {
+    vstore.ivl[en] = 0; vstore.due[en] = now;
+  }
+}
+
+function vPool(filter){
+  if(Array.isArray(filter)) return filter;
+  if(/^[A-Z]$/.test(filter)) return W.filter(w=>w.en[0].toUpperCase()===filter);
+  if(filter==='unseen') return W.filter(w=>vstore.s[w.en]===undefined);
+  if(filter==='weak') return W.filter(w=>{
+    const s = vstore.s[w.en];
+    return s===0 || s===1 || (vstore.wrong[w.en]||0)>0 || vstore.ab[w.en]===0;
+  });
+  return [...W];
+}
+function vFilterName(f){
+  if(f==='all') return '全部词汇';
+  if(f==='unseen') return '未学的词';
+  if(f==='weak') return '薄弱词汇';
+  return f + ' 开头';
+}
+
+/* ---- 单词本首页 ---- */
+function openVocab(){
+  vcur = {view:'home', filter:'all', letter:'A', search:''};
+  renderVocabHome();
+}
+function renderVocabHome(){
+  vClearKey();
+  $('#crumb').textContent = ' / 背单词';
+  const st = vStats();
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const chips = ['all','unseen','weak'].map(f=>
+    `<span class="vf ${vcur.filter===f?'on':''}" onclick="vSetFilter('${f}')">${vFilterName(f)}</span>`).join('')
+    + letters.map(L=>{
+      const n = W.filter(w=>w.en[0].toUpperCase()===L).length;
+      return n?`<span class="vf ${vcur.filter===L?'on':''}" onclick="vSetFilter('${L}')">${L}</span>`:'';
+    }).join('');
+  const pool = vPool(vcur.filter);
+  const learnPool = pool.filter(w=>vstore.s[w.en]===undefined);
+  $('#app').innerHTML = `
+    <div class="home-hero"><h1>📖 金融词汇背单词</h1>
+      <p>学新词按顺序推进，旧词按记忆曲线到期自动排队复习（认识→间隔翻倍：1/2/4…30天）。</p></div>
+    <div class="vstats">
+      <div class="vstat"><b>${st.total}</b><span>总词数</span></div>
+      <div class="vstat"><b style="color:var(--ok)">${st.known}</b><span>已掌握</span></div>
+      <div class="vstat"><b style="color:var(--amber)">${st.fuzzy}</b><span>模糊</span></div>
+      <div class="vstat"><b style="color:var(--bad)">${st.unknown}</b><span>不认识</span></div>
+      <div class="vstat"><b>${st.unseen}</b><span>待学</span></div>
+      <div class="vstat"><b style="color:#7c4ff3">${st.dueN}</b><span>待复习</span></div>
+    </div>
+    <div style="margin-top:20px;font-weight:700;font-size:14.5px">选择范围（当前 ${pool.length} 词 · 待学 ${learnPool.length}）</div>
+    <div class="vfilters">${chips}</div>
+    <div class="vmodes">
+      <div class="vmode" onclick="startFlash('learn')">
+        <div class="ic">🆕</div><h4>学新词 <span style="color:var(--sub);font-size:13px">(${learnPool.length})</span></h4>
+        <p>还没学过的词，按字母顺序推进，接着上次的位置继续</p>
+      </div>
+      <div class="vmode" onclick="startFlash('review')">
+        <div class="ic">🔁</div><h4>复习旧词 <span style="color:#7c4ff3;font-size:13px">(${st.dueN} 到期)</span></h4>
+        <p>按记忆曲线到期的词，认识间隔翻倍，不认识的本轮末尾再过一遍</p>
+      </div>
+      <div class="vmode" onclick="startFlash('free')">
+        <div class="ic">🃏</div><h4>随机翻卡</h4>
+        <p>当前范围内随机翻卡自由练习，不改变复习排期</p>
+      </div>
+      <div class="vmode" onclick="startType()">
+        <div class="ic">✍️</div><h4>默写测验</h4>
+        <p>看英文打中文意思；缩写题看缩写打英文全拼（如 IPO → Initial Public Offering）</p>
+      </div>
+      <div class="vmode" onclick="openVlist()">
+        <div class="ic">📋</div><h4>词表浏览</h4>
+        <p>按字母分组浏览全部词汇，支持搜索，随时查</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" onclick="goHome()">← 回首页</button>
+      <span style="flex:1"></span>
+      <button class="btn" onclick="vReset()">重置背词记录</button>
+    </div>`;
+}
+function vSetFilter(f){ vcur.filter = f; renderVocabHome(); }
+function vReset(){
+  if(confirm('确定清空背单词进度（掌握状态、复习排期、易错记录）？')){
+    vstore = {s:{},wrong:{},ab:{},due:{},ivl:{}}; vsave(); renderVocabHome();
+  }
+}
+
+/* ---- 翻卡模式（learn 学新词 / review 复习旧词 / free 随机） ---- */
+function startFlash(mode){
+  mode = mode || 'free';
+  const pool = vPool(vcur.filter);
+  const now = Date.now();
+  let queue = [];
+  if(mode==='learn'){
+    queue = pool.filter(w=>vstore.s[w.en]===undefined);      // 未学，按字母顺序
+  } else if(mode==='review'){
+    queue = pool.filter(w=>{                                  // 学过且到期，最早到期在前
+      const s = vstore.s[w.en];
+      return s!==undefined && (vstore.due[w.en]||0) <= now;
+    }).sort((a,b)=>(vstore.due[a.en]||0)-(vstore.due[b.en]||0));
+    if(!queue.length){
+      const inCycle = pool.filter(w=>{const s=vstore.s[w.en]; return s!==undefined && (vstore.due[w.en]||0)>now;}).length;
+      $('#app').innerHTML = `<div class="empty"><p style="font-size:40px">😎</p>
+        <p>现在没有到期的词${inCycle?`，${inCycle} 个词还在复习周期中`:'，先去学点新词吧'}</p><br>
+        <button class="btn" onclick="openVocab()">返回单词本</button></div>`;
+      return;
+    }
+  } else {
+    queue = shuffle(pool);                                    // 随机，不排序
+  }
+  if(!queue.length){
+    $('#app').innerHTML = `<div class="empty"><p style="font-size:40px">📭</p>
+      <p>${mode==='learn'?'这个范围的词都学过了':'当前筛选范围内没有单词'}</p><br>
+      <button class="btn" onclick="openVocab()">返回单词本</button></div>`;
+    return;
+  }
+  vcur = {...vcur, view:'flash', mode, queue, idx:0, revealed:false};
+  renderFlash();
+}
+const vModeName = {learn:'学新词', review:'复习旧词', free:'随机翻卡'};
+function renderFlash(){
+  vClearKey();
+  const q = vcur.queue[vcur.idx];
+  if(!q){
+    $('#app').innerHTML = `<div class="empty"><p style="font-size:40px">🎉</p>
+      <p>${vcur.mode==='learn'?'新词学完这一批了！':vcur.mode==='review'?'到期复习全部完成，明天再来！':'这一轮翻完了！'}</p><br>
+      <button class="btn primary" onclick="startFlash('${vcur.mode}')">再来一轮</button>
+      <button class="btn" onclick="openVocab()">返回单词本</button></div>`;
+    return;
+  }
+  const s = vstore.s[q.en];
+  const sTag = s===2?'<span class="abbr-chip" style="background:#e6f7ec;border-color:#bbe5c8;color:var(--ok)">已掌握</span>'
+    : s===1?'<span class="abbr-chip">模糊</span>'
+    : s===0?'<span class="abbr-chip" style="background:var(--bad-soft);border-color:#f3c5c5;color:var(--bad)">不认识</span>':'';
+  $('#app').innerHTML = `
+    <div class="vbar">
+      <button class="btn" onclick="openVocab()">← 退出</button>
+      <span class="qid">${vModeName[vcur.mode]} · <b>${vcur.idx+1}</b> / ${vcur.queue.length} · ${vFilterName(vcur.filter)}</span>
+    </div>
+    <div class="vcard" onclick="vFlip()" id="vcard">
+      <div class="vlabel">英 文</div>
+      <div class="vword">${esc(q.en)}${q.abbr?`<span class="abbr-chip">${esc(q.abbr)}</span>`:''}${sTag}</div>
+      ${vcur.revealed?`
+        <div class="vword-zh">${esc(q.zh)}</div>
+        ${q.abbr?`<div class="vfull">全拼：${esc(q.en)}</div>`:''}
+      `:'<div class="vfull" style="margin-top:26px">👇 点击卡片查看中文释义</div>'}
+    </div>
+    <div class="vgrade">
+      <button class="btn g-no" ${vcur.revealed?'':'disabled style="opacity:.4"'} onclick="vGrade(0)">不认识</button>
+      <button class="btn g-mid" ${vcur.revealed?'':'disabled style="opacity:.4"'} onclick="vGrade(1)">模糊</button>
+      <button class="btn g-ok" ${vcur.revealed?'':'disabled style="opacity:.4"'} onclick="vGrade(2)">认识</button>
+    </div>`;
+}
+function vFlip(){ vcur.revealed = true; renderFlash(); }
+function vGrade(v){
+  const q = vcur.queue[vcur.idx];
+  if(!q) return;
+  if(vcur.mode==='free'){
+    vstore.s[q.en] = v;                                       // 自由模式只记状态，不动排期
+  } else {
+    vSchedule(q.en, v);                                       // 学新词/复习都走间隔重复调度
+    if(vcur.mode==='review' && v===0 && !q._rq){              // 复习中不认识：本轮末尾再过一遍
+      q._rq = true; vcur.queue.push(q);
+    }
+  }
+  vsave();
+  vcur.idx++; vcur.revealed = false;
+  renderFlash();
+  window.scrollTo({top:0});
+}
+
+/* ---- 默写模式 ---- */
+function startType(poolOverride){
+  const pool = poolOverride || vPool(vcur.filter);
+  if(!pool.length){
+    $('#app').innerHTML = `<div class="empty"><p style="font-size:40px">📭</p>
+      <p>当前筛选范围内没有单词</p><br>
+      <button class="btn" onclick="openVocab()">返回单词本</button></div>`;
+    return;
+  }
+  let qs = [];
+  for(const w of pool){
+    qs.push({w, kind:'e2c'});
+    if(w.abbr) qs.push({w, kind:'abbr'});
+  }
+  vcur = {...vcur, view:'type', qlist:shuffle(qs), idx:0, answered:null,
+          correct:0, wrongWords:[]};
+  renderType();
+}
+function normZh(s){return (s||'').replace(/[\s、，,。．.;；·：:（）()\/\-]/g,'');}
+function normEn(s){return (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+function escAttr(s){return esc(s).replace(/"/g,'&quot;');}
+function vClearKey(){ document.onkeydown = null; }
+function zhMatch(input, expect){
+  const a = normZh(input), b = normZh(expect);
+  if(!a) return false;
+  if(a===b) return true;
+  const parts = expect.split(/[、，,]/).map(normZh).filter(Boolean);
+  return parts.some(p=>p===a);
+}
+function renderType(){
+  const q = vcur.qlist[vcur.idx];
+  if(!q){ renderTypeSummary(); return; }
+  const isAbbr = q.kind==='abbr';
+  const done = vcur.idx, tot = vcur.qlist.length;
+  const acc = done? Math.round(vcur.correct/done*100) : 100;
+  let resHtml = '';
+  if(vcur.answered){
+    const a = vcur.answered;
+    resHtml = `<div class="vres show ${a.ok?'ok':'no'}">
+      <div style="font-weight:700;margin-bottom:6px">${a.ok?'✓ 正确':'✗ 答案不符'}</div>
+      <div>你的答案：${esc(a.input)||'（空）'}</div>
+      <div>正确答案：<b>${isAbbr?esc(q.w.en):esc(q.w.zh)}</b>${isAbbr?`（${esc(q.w.zh)}）`:''}</div>
+      ${!a.ok?`<div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn g-ok" onclick="vSelf(1)">我其实答对了</button>
+        <button class="btn g-no" onclick="vSelf(0)">确实错了</button>
+      </div>`:''}
+    </div>`;
+  }
+  $('#app').innerHTML = `
+    <div class="vbar">
+      <button class="btn" onclick="openVocab()">← 退出</button>
+      <span class="qid"><b>${done+1}</b> / ${tot} · 正确率 ${acc}% · ${vFilterName(vcur.filter)}</span>
+    </div>
+    <div class="qcard">
+      <div class="qhead">
+        <span class="qid"><b>${isAbbr?'✍️ 写出缩写全拼':'🇨🇳 英译汉'}</b></span>
+      </div>
+      ${isAbbr?`
+        <div class="vword" style="font-size:34px">${esc(q.w.abbr)}</div>
+        <div class="vfull">提示（中文意思）：${esc(q.w.zh)}</div>
+        <input class="vinput" id="vinput" placeholder="Input the full English term…" ${vcur.answered?'disabled':''}
+          value="${vcur.answered?escAttr(vcur.answered.input):''}" autocapitalize="off" autocorrect="off">
+      `:`
+        <div class="vword">${esc(q.w.en)}</div>
+        <input class="vinput" id="vinput" placeholder="输入中文意思…" ${vcur.answered?'disabled':''}
+          value="${vcur.answered?escAttr(vcur.answered.input):''}">
+      `}
+      ${resHtml}
+      <div class="nav">
+        <span></span>
+        ${vcur.answered
+          ? `<button class="btn primary" onclick="vNext()">下一题 →</button>`
+          : `<button class="btn primary" onclick="vCheck()">提 交</button>`}
+      </div>
+    </div>`;
+  if(!vcur.answered){
+    const el = $('#vinput');
+    el.focus();
+    el.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); vCheck(); } };
+  } else {
+    document.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); vNext(); } };
+  }
+}
+function vCheck(){
+  if(vcur.answered) return;
+  const q = vcur.qlist[vcur.idx];
+  const input = ($('#vinput').value||'').trim();
+  const ok = q.kind==='abbr' ? (normEn(input) && normEn(input)===normEn(q.w.en)) : zhMatch(input, q.w.zh);
+  vcur.answered = {ok, input};
+  if(ok){
+    vcur.correct++;
+    if(q.kind==='e2c') vSchedule(q.w.en, 2);   // 默写对 = 认识，进入复习排期
+    else vstore.ab[q.w.en] = 1;
+  }
+  vsave();
+  renderType();
+}
+function vSelf(ok){
+  const q = vcur.qlist[vcur.idx];
+  if(!q || !vcur.answered || vcur.answered.ok) return;
+  if(ok){
+    vcur.correct++;
+    if(q.kind==='e2c') vSchedule(q.w.en, 2);
+    else vstore.ab[q.w.en] = 1;
+  } else {
+    vMarkWrong(q);
+  }
+  vcur.answered = {ok, input:vcur.answered.input, self:true};
+  vsave();
+  renderType();
+}
+function vMarkWrong(q){
+  if(q.kind==='e2c') vSchedule(q.w.en, 0);     // 答错 → 立刻到期，进复习队列
+  else vstore.ab[q.w.en] = 0;
+  vstore.wrong[q.w.en] = (vstore.wrong[q.w.en]||0)+1;
+  if(!vcur.wrongWords.some(x=>x.en===q.w.en)) vcur.wrongWords.push(q.w);
+}
+function vNext(){
+  if(vcur.answered && !vcur.answered.ok && !vcur.answered.self){
+    vMarkWrong(vcur.qlist[vcur.idx]);
+    vsave();
+  }
+  vcur.idx++; vcur.answered = null;
+  renderType();
+  window.scrollTo({top:0});
+}
+function renderTypeSummary(){
+  vClearKey();
+  const tot = vcur.idx, acc = tot? Math.round(vcur.correct/tot*100):0;
+  const wrongs = vcur.wrongWords;
+  $('#app').innerHTML = `
+    <div class="empty"><p style="font-size:40px">🏁</p>
+      <p style="font-size:18px;font-weight:700">本轮测验完成</p>
+      <p>共 ${tot} 题 · 答对 ${vcur.correct} · 正确率 ${acc}%</p>
+      ${wrongs.length?`<div style="margin:18px auto;max-width:520px;text-align:left">
+        <div style="font-weight:700;margin-bottom:8px">本轮错词（${wrongs.length}）：</div>
+        ${wrongs.map(w=>`<div class="vlist-row"><span class="e">${esc(w.en)}${w.abbr?`<span class="abbr-chip">${esc(w.abbr)}</span>`:''}</span><span class="z">${esc(w.zh)}</span></div>`).join('')}
+      </div>`:''}
+      <br>
+      ${wrongs.length?`<button class="btn primary" onclick="startType(vcur.wrongWords)">只练本轮错词</button>`:''}
+      <button class="btn" onclick="startType()">再来一轮</button>
+      <button class="btn" onclick="openVocab()">返回单词本</button>
+    </div>`;
+}
+
+/* ---- 词表浏览 ---- */
+function openVlist(){
+  vcur.view = 'list';
+  renderVlist();
+}
+function vListRows(){
+  const s = vcur.search.trim().toLowerCase();
+  let rows;
+  if(s) rows = W.filter(w=>w.en.toLowerCase().includes(s) || w.zh.includes(vcur.search.trim()) || (w.abbr&&w.abbr.toLowerCase().includes(s)));
+  else rows = W.filter(w=>w.en[0].toUpperCase()===vcur.letter);
+  const html = rows.map(w=>{
+    const st = vstore.s[w.en];
+    const dot = st===2?'var(--ok)':st===1?'var(--amber)':st===0?'var(--bad)':'var(--line)';
+    return `<div class="vlist-row">
+      <span class="e"><i class="sdot" style="background:${dot}"></i>${esc(w.en)}${w.abbr?`<span class="abbr-chip">${esc(w.abbr)}</span>`:''}</span>
+      <span class="z">${esc(w.zh)}</span>
+    </div>`;
+  }).join('');
+  return {count: rows.length, html: html || '<div class="empty">没有匹配的词</div>',
+          label: s? `搜索“${esc(vcur.search)}”` : `${vcur.letter} 开头`};
+}
+function renderVlist(){
+  vClearKey();
+  $('#crumb').textContent = ' / 词表浏览';
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const chips = letters.map(L=>{
+    const n = W.filter(w=>w.en[0].toUpperCase()===L).length;
+    return n?`<span class="vf ${vcur.letter===L?'on':''}" onclick="vLetter('${L}')">${L}</span>`:'';
+  }).join('');
+  const r = vListRows();
+  $('#app').innerHTML = `
+    <div class="vbar">
+      <button class="btn" onclick="openVocab()">← 返回</button>
+      <span class="qid" id="vcount">${r.label} ${r.count} 词</span>
+    </div>
+    <input class="vsearch" id="vsearch" placeholder="搜索单词 / 中文 / 缩写…" value="${escAttr(vcur.search)}"
+      oninput="vSearch(this.value)">
+    <div id="vchips">${vcur.search.trim()?'':`<div class="vfilters">${chips}</div>`}</div>
+    <div class="qcard" id="vrows" style="padding:6px 4px">${r.html}</div>`;
+}
+function vLetter(L){ vcur.letter = L; vcur.search=''; renderVlist(); }
+function vSearch(v){
+  vcur.search = v;
+  const r = vListRows();
+  const cnt = document.getElementById('vcount');
+  const rows = document.getElementById('vrows');
+  const chips = document.getElementById('vchips');
+  if(cnt) cnt.textContent = `${r.label} ${r.count} 词`;
+  if(rows) rows.innerHTML = r.html;
+  if(chips) chips.innerHTML = vcur.search.trim()?'':vChipsHtml();
+}
+function vChipsHtml(){
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  return `<div class="vfilters">` + letters.map(L=>{
+    const n = W.filter(w=>w.en[0].toUpperCase()===L).length;
+    return n?`<span class="vf ${vcur.letter===L?'on':''}" onclick="vLetter('${L}')">${L}</span>`:'';
+  }).join('') + `</div>`;
+}
+
+$('#zhToggle').textContent = '中文学员模式：' + (showZh?'开':'关');
+mockLoad();
+goHome();
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
